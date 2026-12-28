@@ -1,4 +1,4 @@
-# Veröffentlicht die Vortrags-App auf GitHub Pages, sobald main sich ändert.
+# Veröffentlicht den Startbildschirm und alle Talks auf GitHub Pages, sobald main sich ändert.
 name: GitHub Pages
 
 on:
@@ -24,14 +24,17 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: JavaScript in index.html prüfen
-        run: node -e "const s=require('fs').readFileSync('index.html','utf8');new Function(s.match(/<script>([\s\S]*)<\/script>/)[1])"
+      - name: Talks und JavaScript prüfen
+        run: node pruefen.js
 
       - name: Seite zusammenstellen
         run: |
           mkdir _site
-          cp index.html _site/
-          cp -r assets _site/
+          cp index.html talks.js _site/
+          for seite in */index.html; do
+            cp -r "$(dirname "$seite")" _site/
+          done
+          find _site -name '*.md' -delete
 
       - uses: actions/configure-pages@v5
 

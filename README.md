@@ -15,7 +15,7 @@ Auf dem Startbildschirm wählen die Pfeiltasten einen Talk aus, **Enter** öffne
 
 1. Ordner mit eigener `index.html` anlegen, z. B. `mein-talk/`.
 2. Vorschaubild im Format 1200 × 630 dazulegen.
-3. Eintrag in `talks.js` ergänzen. Der Startbildschirm sortiert nach Datum, der neueste Talk steht groß oben.
+3. Eintrag in `talks.js` ergänzen. Der neueste Talk steht vorn; ohne `datum` erscheint „Termin offen“.
 4. Im Talk einen Link zurück auf `../index.html` einbauen.
 
 ## Veröffentlichung

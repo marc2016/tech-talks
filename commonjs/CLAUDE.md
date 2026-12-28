@@ -19,9 +19,9 @@ Kontext für alle, die an diesem Repo weiterarbeiten (Menschen und Claude).
 | `README.md` | Kurzbeschreibung, Start, Bedienung |
 | `assets/CommonJS-Teaser.png` | Teaser-Grafik 2400 × 1260 (z. B. für Einladung/Teams) |
 | `assets/teaser.html` | Vorlage, aus der der Teaser per Headless-Chrome gerendert wird |
-| `.github/workflows/pages.yml` | Veröffentlicht `index.html` + `assets/` bei jedem Push auf `main` auf GitHub Pages (vorher JS-Syntaxprüfung) |
+| `assets/vorschau.jpg` | Verkleinerter Teaser (1200 × 630) für den Startbildschirm; nach einem neuen Teaser neu erzeugen |
 
-Veröffentlicht ist die App außerdem als Claude-Artifact „CommonJS unterm Weihnachtsbaum“. Außerdem läuft sie auf GitHub Pages unter https://marc2016.github.io/tech-talk-commonjs/ (automatisch per Actions bei jedem Push auf `main`). Änderungen deshalb immer auf `main` bringen **und** das Artifact neu veröffentlichen.
+Der Talk liegt im Repo `tech-talks` im Ordner `commonjs/` und wird mit dem Startbildschirm auf GitHub Pages veröffentlicht (siehe `../CLAUDE.md`). Er stammt aus `marc2016/tech-talk-commonjs`; die dortige Fassung (https://marc2016.github.io/tech-talk-commonjs/) wird nicht automatisch mitgezogen. Außerdem gibt es ihn als Claude-Artifact „CommonJS unterm Weihnachtsbaum“, das bei Änderungen neu veröffentlicht werden muss. Im Artifact gibt es keinen Startbildschirm, dort den Link `#home` weglassen.
 
 ## Bedienung
 
@@ -29,6 +29,7 @@ Veröffentlicht ist die App außerdem als Claude-Artifact „CommonJS unterm Wei
 - **N** oder Button „Notizen“: Sprechernotizen ein-/ausblenden (Text steht in `data-notes` der jeweiligen `<section>`)
 - **P** oder Button „❚❚ Animationen“: Hintergrund-Animationen (Schnee, Schweben, Stern, Kerzenflackern) pausieren/fortsetzen; Zustand wird im Browser gemerkt (`localStorage`), Demo-Animationen laufen weiter. Bei `prefers-reduced-motion` ausgeblendet
 - **F** oder Button „Vollbild“: Vollbild ein/aus (Button nur ab 600 px Breite und nur, wenn der Browser Vollbild erlaubt)
+- **S** oder Button „Alle Talks“: zurück zum Startbildschirm (`../index.html`)
 - Folien sind eine horizontale Scroll-Snap-Strecke; Punkte unten springen direkt zu einer Folie.
 
 ## Folienübersicht (Stand: 11. Dezember 2026)

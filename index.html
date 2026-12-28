@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tech-Talks</title>
+<meta name="description" content="Startbildschirm für interaktive Tech-Talks: Vortrag auswählen und direkt im Browser starten.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffd02e,#1b1810);--ink:light-dark(#1b1810,#ffe9a8);--btn:light-dark(#1b1810,#ffd02e);--btn-ink:light-dark(#ffd02e,#1b1810);--shade:light-dark(#e0ac00,#000)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;gap:clamp(24px,4vh,48px);padding:clamp(20px,4vh,44px) max(5vw,18px);background:var(--bg);color:var(--ink);font:500 18px/1.5 'Familjen Grotesk',system-ui,sans-serif}
+header,main{width:100%;max-width:1320px;margin-inline:auto}
+main{flex:1;display:flex;flex-direction:column;justify-content:center}
+h1,h2,p,ul{margin:0}
+h1{font-size:28px;line-height:1.1}
+h2{line-height:1.05;text-wrap:balance}
+img{display:block;width:100%;height:auto;aspect-ratio:1200/630;object-fit:cover;border-radius:10px}
+a{color:inherit;text-decoration:none;border-radius:12px}
+a:focus-visible{outline:4px solid var(--ink);outline-offset:8px}
+.neu{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:clamp(28px,4vw,64px);align-items:center}
+.neu img{box-shadow:14px 14px 0 var(--shade)}
+.neu h2{font-size:clamp(32px,3.6vw,52px)}
+.neu .info{display:grid;gap:18px;justify-items:start}
+.neu .text{font-size:20px}
+.start{margin-top:8px;padding:13px 28px;border-radius:8px;background:var(--btn);color:var(--btn-ink);font-weight:700;font-size:20px}
+.raster{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:56px clamp(28px,4vw,64px)}
+.raster a{display:flex;flex-direction:column;gap:28px}
+.raster img{box-shadow:10px 10px 0 var(--shade)}
+.raster .info{flex:1;display:flex;flex-direction:column;align-items:flex-start;gap:12px}
+.raster h2{font-size:clamp(26px,2.6vw,38px)}
+.raster .start{margin-top:auto}
+img{transition:transform .2s}
+a:hover img,a:focus-visible img{transform:translate(-4px,-4px)}
+@media(max-width:860px){main{justify-content:flex-start}.neu{grid-template-columns:minmax(0,1fr)}.neu img{box-shadow:8px 8px 0 var(--shade)}}
+@media(prefers-reduced-motion:reduce){img{transition:none}}
+</style>
+</head>
+<body>
+<header><h1>Tech-Talks</h1></header>
+<main>
+<div id="talks"></div>
+</main>
+<script src="talks.js"></script>
+<script>
+{
+const datum=new Intl.DateTimeFormat('de-DE',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'});
+const el=(tag,klasse,text)=>{const e=document.createElement(tag);if(klasse)e.className=klasse;if(text)e.textContent=text;return e};
+const karte=t=>{
+ const a=el('a'),bild=el('img'),info=el('div','info');
+ a.href=t.ordner+'/index.html';
+ bild.src=t.ordner+'/'+t.bild;bild.alt='';bild.width=1200;bild.height=630;
+ info.append(el('h2','',t.titel),el('p','text',t.text),el('p','',[t.datum?datum.format(new Date(t.datum)):'Termin offen',t.dauer,t.referent].filter(Boolean).join(' · ')),el('span','start','Talk starten'));
+ a.append(bild,info);return a};
+/* Ohne Termin zuerst, danach der neueste */
+const sortiert=[...TALKS].sort((a,b)=>(b.datum||'9').localeCompare(a.datum||'9'));
+const liste=document.getElementById('talks');
+liste.append(...sortiert.map(karte));
+if(sortiert.length===1)liste.firstChild.className='neu';else liste.className='raster';
+
+/* Pfeiltasten wählen einen Talk aus, Enter öffnet ihn (normaler Link) */
+const links=[...document.querySelectorAll('main a')];
+addEventListener('keydown',e=>{
+ if(e.ctrlKey||e.metaKey||e.altKey||!links.length)return;
+ const weiter=['ArrowRight','ArrowDown'].includes(e.key),zurueck=['ArrowLeft','ArrowUp'].includes(e.key);
+ if(!weiter&&!zurueck)return;
+ e.preventDefault();
+ const i=links.indexOf(document.activeElement);
+ links[i<0?0:Math.max(0,Math.min(links.length-1,i+(weiter?1:-1)))].focus()});
+}
+</script>
+</body>
+</html>

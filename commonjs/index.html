@@ -23,8 +23,9 @@ h3{font-size:22px;font-weight:600}
 p{margin:0}
 code,pre{font-family:'JetBrains Mono',ui-monospace,monospace}
 button{font:600 16px 'Nunito',sans-serif;min-height:44px;padding:0 18px;border-radius:999px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
-button:hover{border-color:var(--gold)}
-button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+#home{display:inline-flex;align-items:center;gap:6px;font-weight:600;font-size:16px;line-height:1.2;min-height:44px;padding:0 18px;border-radius:999px;border:2px solid var(--line);background:var(--card);color:var(--ink);text-decoration:none;white-space:nowrap}
+button:hover,#home:hover{border-color:var(--gold)}
+button:focus-visible,#home:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 button.pri{background:var(--red);border-color:var(--red)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -730,6 +731,7 @@ datum.formatDatum(heute);</pre></div>
 </main>
 
 <nav class="bar" aria-label="Folien">
+<a id="home" href="../index.html" aria-label="Alle Talks" title="Alle Talks (S)">⌂ <span class="lbl">Alle Talks</span></a>
 <button id="prev" aria-label="Vorherige Folie">←</button>
 <div class="dots" id="dots"></div>
 <button id="anim" aria-pressed="false" title="Animationen pausieren (P)">❚❚ <span class="lbl">Animationen</span></button>
@@ -771,6 +773,7 @@ mark(0);
 addEventListener('keydown',e=>{
  if(['ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();step()}
  else if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();go(cur-1)}
+ else if((e.key==='s'||e.key==='S')&&!e.ctrlKey&&!e.metaKey&&!e.altKey)document.getElementById('home').click();
  else if(e.key==='n'||e.key==='N')toggleNotes();
  else if((e.key==='f'||e.key==='F')&&!fsBtn.hidden)toggleFs();
  else if((e.key==='p'||e.key==='P')&&typeof toggleAnim==='function'&&!still)toggleAnim();

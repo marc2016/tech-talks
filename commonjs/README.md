@@ -9,7 +9,7 @@ Interaktiver, weihnachtlicher Tech-Talk über CommonJS – von rund 70 globalen 
 Eine einzige Datei, keine Abhängigkeiten: `index.html` im Browser öffnen
 (oder z. B. `npx serve .` bzw. `python3 -m http.server`).
 
-Online: **https://marc2016.github.io/tech-talk-commonjs/** – wird bei jedem Push auf `main` per GitHub Actions neu veröffentlicht (`.github/workflows/pages.yml`).
+Teil der [Tech-Talks](../README.md); veröffentlicht wird zusammen mit dem Startbildschirm. Ursprung: `marc2016/tech-talk-commonjs`.
 
 ## Bedienung
 
@@ -17,6 +17,7 @@ Online: **https://marc2016.github.io/tech-talk-commonjs/** – wird bei jedem Pu
 - **N**: Sprechernotizen ein-/ausblenden
 - **F**: Vollbild ein/aus (auch per Button unten)
 - **P**: Animationen pausieren/fortsetzen (auch per Button unten)
+- **S**: zurück zum Startbildschirm (auch per Button unten)
 - **Pos1 / Ende**: erste / letzte Folie
 
 ## Inhalt
