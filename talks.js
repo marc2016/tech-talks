@@ -2,6 +2,13 @@
 // Ohne `datum` steht dort „Termin offen“.
 const TALKS = [
   {
+    ordner: 'spec-driven',
+    titel: 'Erst der Bauplan, dann der Schneemann',
+    text: 'Spec-Driven Development: So bauen KI-Agenten, was wir wirklich meinen.',
+    referent: 'Marc Lammers',
+    bild: 'assets/vorschau.jpg'
+  },
+  {
     ordner: 'commonjs',
     titel: 'CommonJS unterm Weihnachtsbaum',
     text: 'Wie aus 70 globalen Skripten ordentlich verpackte Module werden.',

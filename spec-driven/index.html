@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spec-Driven Development</title>
+<meta name="description" content="Interaktiver Tech-Talk über Spec-Driven Development: Planungsmodus, Frameworks, OpenSpec und Aufgaben für mehrere Agenten, erzählt mit Schneemännern.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito+Sans:wght@400;600;700&family=JetBrains+Mono:wght@400;700&display=swap">
+<style>
+:root{color-scheme:light;--sky:#5cb3ef;--ink:#10243e;--soft:#2c4766;--card:#fff;--ice:#dff1fd;--carrot:#ff7f24;--red:#d7263d;--code:#10243e}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:linear-gradient(var(--sky),#c4e6fc 75%);color:var(--ink);font:18px/1.5 'Nunito Sans',system-ui,sans-serif;overflow:hidden}
+h1,h2,h3{font-family:'Baloo 2','Nunito Sans',sans-serif;font-weight:800;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:clamp(40px,5.6vw,76px)}
+h2{font-size:clamp(32px,4.2vw,54px)}
+h3{font-size:24px}
+p,ul,ol{margin:0}
+code,pre{font-family:'JetBrains Mono',ui-monospace,monospace}
+code{overflow-wrap:anywhere}
+button,.btn{font:700 17px 'Nunito Sans',sans-serif;min-height:44px;padding:0 18px;border-radius:12px;border:0;background:#fff;color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:6px;text-decoration:none;white-space:nowrap}
+button:hover,.btn:hover{background:var(--ice)}
+button:focus-visible,.btn:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+button.pri{background:var(--carrot)}
+button.pri:hover{background:#ff9548}
+#hills{position:fixed;left:0;right:0;bottom:0;width:100%;height:34vh}
+#snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+.deck{position:relative;z-index:1;display:flex;height:100vh;height:100dvh;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none}
+.deck::-webkit-scrollbar{display:none}
+.slide{flex:0 0 100%;height:100%;scroll-snap-align:start;overflow-y:auto;padding:clamp(24px,4.5vh,56px) max(5vw,18px) 100px;display:flex}
+.in{width:100%;max-width:1200px;margin:auto;display:flex;flex-direction:column;gap:24px}
+.lead{font-size:clamp(19px,2vw,24px);max-width:60ch;color:var(--ink)}
+.lvb{align-self:flex-start;border-radius:8px;padding:3px 12px;font-size:15px;font-weight:700;background:#fff}
+.lvb.mittel{background:#ffd9a8}.lvb.profi{background:var(--ink);color:#fff}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px;align-items:center}
+.s23{grid-template-columns:minmax(0,1fr) minmax(0,1.5fr)}.s53{grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);align-items:stretch}
+.g2,.g3,.g4{display:grid;gap:20px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.g3{grid-template-columns:repeat(3,minmax(0,1fr))}.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.card{background:var(--card);border-radius:18px;padding:20px;display:flex;flex-direction:column;gap:10px}
+.card p{color:var(--soft)}
+.fig svg{display:block;width:100%;height:100%}
+.fig{height:200px}
+.card .fig{background:linear-gradient(#8ccbf5,#dcf0fd);border-radius:12px;padding:10px}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+pre{margin:0;background:var(--code);color:#e8f4ff;border-radius:16px;padding:18px 20px;font-size:16.5px;line-height:1.5;overflow-x:auto}
+pre b{color:#ffb070;font-weight:700}pre i{color:#8fb4d6;font-style:normal}pre u{color:#9be7b4;text-decoration:none}
+.src{font-size:14px;color:var(--soft)}
+.bar{position:fixed;z-index:3;left:0;right:0;bottom:0;display:flex;align-items:center;gap:10px;padding:12px max(4vw,14px)}
+.bar button,.bar .btn{background:var(--ink);color:#fff;font-size:16px;padding:0 15px}
+.bar button:hover,.bar .btn:hover{background:#27476d}
+.dots{display:flex;flex-wrap:wrap;gap:6px;flex:1;justify-content:center}
+.dots button{width:12px;height:12px;min-height:0;padding:0;border-radius:50%;background:#8fb0cb}
+.dots button[aria-current=true]{background:var(--carrot);transform:scale(1.4)}
+.notes{position:fixed;z-index:4;max-height:65vh;overflow-y:auto;right:max(4vw,14px);bottom:76px;width:min(460px,92vw);background:var(--ink);color:#fff;border-radius:16px;padding:18px 20px;font-size:16px;display:none}
+.notes.on{display:block}
+.notes b{display:block;font-family:'Baloo 2',sans-serif;font-size:20px;color:#ffb070}
+@keyframes bob{50%{transform:translateY(-6px)}}
+.bob{animation:bob 3.2s ease-in-out infinite}
+@keyframes plopp{from{transform:scale(.6) translateY(-30px);opacity:0}}
+.plopp{animation:plopp .35s ease-out}
+html.still .bob{animation-play-state:paused}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:860px){.split,.g3,.g2,.g4{grid-template-columns:minmax(0,1fr)}pre{font-size:13px}.bar .lbl{display:none}.fig{height:170px}.slide>.in{margin:0 auto auto}}
+@media(max-width:600px){#fs{display:none}.bar{flex-wrap:wrap;justify-content:space-between;background:#e9f5fd}.dots{order:-1;flex:0 0 100%}.notes{bottom:112px}.slide{padding-bottom:130px}}
+</style>
+</head>
+<body>
+<svg id="hills" viewBox="0 0 1440 300" preserveAspectRatio="none" aria-hidden="true"><path d="M0 130 Q260 20 620 110 T1440 70 V300 H0Z" fill="#dcefFB"/><path d="M0 200 Q420 90 860 180 T1440 150 V300 H0Z" fill="#f7fcff"/></svg>
+<canvas id="snow" aria-hidden="true"></canvas>
+
+<main class="deck" id="deck">
+
+<section class="slide" data-notes="Begrüßung. Heute geht es um die Frage, wie wir KI-Agenten dazu bringen, das zu bauen, was wir wirklich meinen. Roter Faden ist ein Schneemann: Jeder weiß, was das ist, und trotzdem baut ihn jeder anders. Ablauf: Was ist Spec-Driven Development und wofür ist es gut, dann der Planungsmodus, dann Frameworks und OpenSpec im Detail, zum Schluss eine Technik für Fortgeschrittene mit mehreren Agenten.">
+<div class="in"><div class="split">
+<div style="display:grid;gap:22px;justify-items:start">
+<h1>Erst der Bauplan, dann der Schneemann</h1>
+<p class="lead">Spec-Driven Development: So bauen KI-Agenten, was wir wirklich meinen.</p>
+<p><strong>Marc Lammers</strong></p>
+<button class="pri" id="los">Los geht’s →</button>
+</div>
+<div class="fig" style="height:min(62vh,540px)" data-mann='{"plan":1}'></div>
+</div></div>
+</section>
+
+<section class="slide" data-lvl="alle" data-notes="Mehrmals auf ‚Prompt abschicken‘ drücken. Jedes Mal kommt ein anderer Schneemann heraus, und keiner ist falsch: Der Prompt hat all das offengelassen. Rechts steht, was der Agent selbst entschieden hat. Übertragen auf unseren Alltag: ‚Bau mir einen Login‘ lässt Passwortregeln, Fehlermeldungen, Sperren und Sitzungsdauer offen. Der Agent fragt oft nicht nach, er entscheidet. Hinweis: Das ist eine Simulation, hier läuft kein echtes Modell.">
+<div class="in">
+<h2>„Bau mir einen Schneemann“</h2>
+<div class="split">
+<div style="display:grid;gap:16px">
+<pre><i>Du:</i> Bau mir einen Schneemann.</pre>
+<div class="row"><button class="pri" id="rate">Prompt abschicken</button><span id="rateN"></span></div>
+<div class="card"><h3>Der Agent hat selbst entschieden</h3><ul id="rateL" style="padding-left:20px;min-height:8.5em"><li>Noch nichts. Schick den Prompt ab.</li></ul></div>
+</div>
+<div class="fig" id="rateF" style="height:min(56vh,480px)"></div>
+</div></div>
+</section>
+
+<section class="slide" data-lvl="alle" data-notes="Gleicher Prompt, aber jetzt schalten wir Anforderungen dazu. Nach jedem Schalter ein paarmal ‚Nochmal bauen‘ drücken: Was in der Spec steht, bleibt gleich, der Rest wechselt weiter. Erst wenn alle fünf Anforderungen gesetzt sind, kommt jedes Mal derselbe Schneemann heraus. Ehrlich dazusagen: Echte Modelle halten sich nicht immer an jede Vorgabe. Die Spec macht Abweichungen aber überhaupt erst erkennbar, weil man gegen etwas prüfen kann.">
+<div class="in">
+<h2>Was nicht in der Spec steht, wird geraten</h2>
+<div class="split">
+<div style="display:grid;gap:12px">
+<div id="specL" style="display:grid;gap:8px"></div>
+<div class="row"><button class="pri" id="specB">Nochmal bauen</button><button id="specA">Alles festlegen</button></div>
+<p id="specT" role="status"></p>
+</div>
+<div class="fig" id="specF" style="height:min(56vh,480px)"></div>
+</div></div>
+</section>
+
+<section class="slide" data-lvl="alle" data-notes="Die Definition in einem Satz: Bevor Code entsteht, schreiben wir auf, was das System tun soll, und einigen uns darauf. Diese Beschreibung ist dann der Maßstab für Mensch und KI. Der Ablauf ist fast überall gleich: Spec (was und warum), Plan (wie), Aufgaben (in kleinen Schritten), Code. Wichtig sind die Prüfpunkte dazwischen: Einen Satz in der Spec zu ändern kostet eine Minute, fertigen Code umzubauen viel mehr. Der Begriff ist noch nicht einheitlich definiert. Eine gute Einordnung liefert Birgitta Böckeler auf martinfowler.com (Oktober 2025).">
+<div class="in">
+<h2>Was ist Spec-Driven Development?</h2>
+<p class="lead">Wir beschreiben und prüfen zuerst, <strong>was</strong> das System tun soll. Erst danach schreibt der Agent Code.</p>
+<div class="g4">
+<div class="card"><div class="fig" data-bild="plan"></div><h3>Spec</h3><p>Was soll passieren, und warum?</p></div>
+<div class="card"><div class="fig" data-bild="skizze"></div><h3>Plan</h3><p>Wie bauen wir das technisch?</p></div>
+<div class="card"><div class="fig" data-bild="kugeln"></div><h3>Aufgaben</h3><p>Welche kleinen Schritte führen hin?</p></div>
+<div class="card"><div class="fig" data-mann='{}'></div><h3>Code</h3><p>Umsetzen und gegen die Spec prüfen.</p></div>
+</div>
+<p class="lead">Nach jedem Schritt schaut ein Mensch drauf.</p>
+</div>
+</section>
+
+<section class="slide" data-lvl="alle" data-notes="Faustregel aus der OpenSpec-Dokumentation: Wenn sich die Umsetzung ändern kann, ohne dass man es von außen merkt, gehört es wahrscheinlich nicht in die Spec. Links steht beobachtbares Verhalten mit einem Szenario, das man testen kann. Rechts stehen technische Entscheidungen, die sind auch wichtig, gehören aber in den Plan. MUST und SHALL sind feste Schlüsselwörter für ‚verbindlich‘ (RFC 2119). WHEN und THEN machen aus der Anforderung einen Testfall.">
+<div class="in">
+<h2>Die Spec sagt was, der Plan sagt wie</h2>
+<div class="g2">
+<div class="card"><h3>Gehört in die Spec</h3>
+<pre><b>### Requirement: Schal bei Frost</b>
+Der Schneemann <u>MUST</u> unter −10 °C
+einen Schal tragen.
+
+<b>#### Scenario: Es wird kälter</b>
+- <u>WHEN</u> die Temperatur unter −10 °C fällt
+- <u>THEN</u> trägt der Schneemann
+  einen roten Schal</pre>
+<p>Von außen sichtbar und testbar.</p></div>
+<div class="card"><h3>Gehört in den Plan</h3>
+<pre><b>## Decisions</b>
+- Das Thermometer am Gartenzaun
+  meldet die Temperatur.
+- Der Schneemann entscheidet selbst,
+  ob er den Schal anzieht.
+- Der Schal wird mit SVG gezeichnet.</pre>
+<p>Kann sich ändern, ohne dass es jemand von außen merkt.</p></div>
+</div></div>
+</section>
+
+<section class="slide" data-lvl="alle" data-notes="Kurz durchgehen, nicht vorlesen. Der wichtigste Punkt ist der erste: Missverständnisse fallen auf, solange sie nur Text sind. ‚Überlebt den Chat‘: Anforderungen, die nur im Chatverlauf stehen, sind nach der Sitzung weg. ‚Gemeinsame Sprache‘: Eine Spec kann auch jemand lesen, der keinen Code liest.">
+<div class="in">
+<h2>Wofür das gut ist</h2>
+<div class="g3">
+<div class="card"><div class="fig" style="height:140px" data-bild="skizze"></div><h3>Fehler früh finden</h3><p>Ein falscher Satz ist schneller korrigiert als falscher Code.</p></div>
+<div class="card"><div class="fig" style="height:140px" data-mann='{"hut":"eimer","nase":"kohle","schal":"#1d5fa8"}'></div><h3>Weniger Raten</h3><p>Der Agent füllt weniger Lücken mit eigenen Annahmen.</p></div>
+<div class="card"><div class="fig" style="height:140px" data-bild="plan"></div><h3>Prüfbares Ergebnis</h3><p>Jedes Szenario ist eine Vorlage für einen Test.</p></div>
+<div class="card"><div class="fig" style="height:140px" data-mann='{"schal":"#d7263d"}'></div><h3>Überlebt den Chat</h3><p>Die Entscheidung steht im Repo, nicht im Gesprächsverlauf.</p></div>
+<div class="card"><div class="fig" style="height:140px" data-mann='{"plan":1}'></div><h3>Gemeinsame Sprache</h3><p>Fachseite, Entwicklung und Agent lesen denselben Text.</p></div>
+<div class="card"><div class="fig" style="height:140px" data-bild="kugeln"></div><h3>Teilbare Arbeit</h3><p>Klare Aufgaben lassen sich an mehrere Agenten verteilen.</p></div>
+</div></div>
+</section>
+
+<section class="slide" data-lvl="alle" data-notes="Die ehrliche Folie. Spec-Driven Development kostet Zeit: Jemand muss die Texte lesen. Birgitta Böckeler beschreibt, wie ein kleiner Bugfix mit vollem Spec-Ablauf wirkte wie ein Vorschlaghammer für eine Nuss, und dass sie lieber Code prüft als viele Markdown-Dateien. Außerdem halten sich Agenten nicht immer an alle Vorgaben. Deshalb: Aufwand an die Größe anpassen. Die Grenzen zwischen den drei Stufen sind eine Faustregel, keine Norm.">
+<div class="in">
+<h2>Nicht jeder Schneeball braucht einen Bauplan</h2>
+<div class="g3">
+<div class="card"><div class="fig" data-bild="ball"></div><h3>Schneeball</h3><p>Tippfehler, kleiner Bugfix. <strong>Einfach machen lassen.</strong></p></div>
+<div class="card"><div class="fig" data-mann='{}'></div><h3>Schneemann</h3><p>Ein Feature, eine Person, ein paar Dateien. <strong>Planungsmodus.</strong></p></div>
+<div class="card"><div class="fig" data-bild="burg"></div><h3>Schneeburg</h3><p>Mehrere Leute, längere Laufzeit, Verhalten soll dokumentiert bleiben. <strong>Framework.</strong></p></div>
+</div>
+<p class="lead">Specs wollen gelesen werden. Zu viel davon bremst.</p>
+</div>
+</section>
+
+<section class="slide" id="pm" data-lvl="alle" data-notes="Mit → Schritt für Schritt durchgehen. Gezeigt ist Claude Code, andere Agenten haben ähnliche Modi. 1. Umschalten mit Shift+Tab, mit /plan vor einem Prompt oder beim Start mit claude --permission-mode plan. 2. Der Agent liest Dateien und führt Befehle zum Erkunden aus, Änderungen über seine Datei-Werkzeuge sind normalerweise gesperrt. Kein absoluter Schutz: Shell-Befehle könnten trotzdem etwas verändern. 3. Er legt einen Plan vor. 4. Jetzt kommt der eigentliche Wert: Plan lesen, mit Ctrl+G im Editor ändern oder mit ‚No, keep planning‘ nachbessern lassen. 5. Freigeben, erst dann schreibt er Code.">
+<div class="in">
+<h2>Der Planungsmodus kann das schon</h2>
+<div class="split" style="align-items:start">
+<ol id="pmL" style="list-style:none;padding:0;display:grid;gap:10px"></ol>
+<div style="display:grid;gap:14px"><pre id="pmT" style="min-height:300px;white-space:pre-wrap" aria-live="polite"></pre>
+<div class="row"><button class="pri" id="pmB">Nächster Schritt</button><span class="src">Beispiel: Claude Code</span></div></div>
+</div></div>
+</section>
+
+<section class="slide" data-lvl="mittel" data-notes="So wird aus dem Planungsmodus ein kleiner Spec-Ablauf. Links der Prompt: Er verlangt Anforderungen mit Szenarien, ausdrücklich Nicht-Ziele und offene Fragen statt Annahmen. Rechts der entscheidende Kniff: Claude Code legt Pläne standardmäßig unter ~/.claude/plans/ ab, also außerhalb des Projekts. Über die Einstellung plansDirectory kann man das ändern. Oder man lässt den freigegebenen Plan als ersten Schritt ins Repo schreiben, dann sieht ihn das Team im Pull Request.">
+<div class="in">
+<h2>So wird der Plan zur kleinen Spec</h2>
+<div class="split" style="align-items:stretch">
+<pre style="white-space:pre-wrap"><i>/plan</i> Der Schneemann soll bei Frost
+einen Schal tragen.
+
+Schreib in den Plan:
+<b>1. Anforderungen</b> mit WHEN/THEN-Szenarien
+<b>2. Was nicht dazugehört</b>
+<b>3. Technischer Weg</b> mit betroffenen Dateien
+<b>4. Kleine Aufgaben</b>, jede mit Prüfung
+
+<u>Frag nach, wenn etwas offen ist.
+Triff keine stillen Annahmen.</u></pre>
+<div class="card" style="justify-content:center"><h3>Und dann ins Repo damit</h3>
+<p>Pläne landen sonst in <code>~/.claude/plans/</code>, also nur auf deinem Rechner.</p>
+<pre style="white-space:pre-wrap">Speichere den Plan zuerst als
+<b>docs/specs/schal-bei-frost.md</b>,
+dann setz ihn um.</pre>
+<p>So steht die Spec im selben Pull Request wie der Code.</p></div>
+</div></div>
+</section>
+
+<section class="slide" data-lvl="mittel" data-notes="Die Frage hinter den Frameworks: Was passiert mit der Spec, wenn das Feature fertig ist? Die drei Stufen stammen aus dem Artikel von Birgitta Böckeler. Spec-first: Die Spec dient nur der einen Aufgabe, danach veraltet sie. Das ist der typische Fall beim Planungsmodus. Spec-anchored: Die Spec bleibt und wird bei jeder Änderung mitgepflegt. Dort setzt OpenSpec an. Spec-as-source: Der Mensch bearbeitet nur noch die Spec, der Code wird daraus erzeugt. Das ist noch experimentell und erinnert an modellgetriebene Entwicklung mit ihren bekannten Problemen.">
+<div class="in">
+<h2>Wie lange hält die Spec?</h2>
+<div class="g3">
+<div class="card"><div class="fig" data-bild="pfuetze"></div><h3>Sie schmilzt</h3><p><strong>Spec-first:</strong> gilt für eine Aufgabe und veraltet danach. Typisch für den Planungsmodus.</p></div>
+<div class="card"><div class="fig" data-mann='{"schal":"#d7263d"}'></div><h3>Sie bleibt stehen</h3><p><strong>Spec-anchored:</strong> wird mit jeder Änderung gepflegt. Hier helfen Frameworks.</p></div>
+<div class="card"><div class="fig" data-bild="plan"></div><h3>Sie ist die Quelle</h3><p><strong>Spec-as-source:</strong> Menschen ändern nur noch die Spec. Noch ein Experiment.</p></div>
+</div>
+<p class="src">Einteilung nach Birgitta Böckeler, „Understanding Spec-Driven-Development“, martinfowler.com, 2025</p>
+</div>
+</section>
+
+<section class="slide" data-lvl="mittel" data-notes="Spec-Driven Development ist die Arbeitsweise, Frameworks geben ihr feste Dateien, Befehle und Vorlagen. Man braucht keins, um anzufangen. Spec Kit kommt von GitHub, braucht Python und führt durch feste Schritte, beginnend mit einer ‚constitution‘, den Grundregeln des Projekts. Kiro ist eine eigene Entwicklungsumgebung von AWS und arbeitet mit requirements.md, design.md und tasks.md. BMAD deckt den ganzen Weg von der Idee bis zur Umsetzung mit spezialisierten Agenten ab. OpenSpec ist leichtgewichtig und auf bestehende Systeme ausgelegt, deshalb schauen wir es uns genauer an. Thoughtworks führt OpenSpec im Technology Radar seit November 2026 unter ‚Trial‘. Stand der Folie: Dezember 2026.">
+<div class="in">
+<h2>Frameworks geben dem Ablauf feste Formen</h2>
+<p class="lead">Die Arbeitsweise geht ohne. Ein Framework bringt Ordner, Vorlagen und Befehle mit.</p>
+<div class="g4">
+<div class="card"><h3>Spec Kit</h3><p>Von GitHub. Führt gründlich durch feste Schritte, von Projektregeln bis Umsetzung.</p><code>/speckit-specify</code></div>
+<div class="card"><h3>Kiro</h3><p>Entwicklungsumgebung von AWS mit eingebautem Spec-Ablauf.</p><code>requirements.md</code></div>
+<div class="card"><h3>BMAD</h3><p>Ganze Methode von der Idee bis zum Code, mit spezialisierten Agenten.</p><code>bmad-agent-dev</code></div>
+<div class="card" style="background:var(--carrot)"><h3>OpenSpec</h3><p style="color:var(--ink)">Leichtgewichtig, für bestehende Systeme gedacht, läuft mit über 30 KI-Werkzeugen.</p><code>/openspec-propose</code></div>
+</div></div>
+</section>
+
+<section class="slide" data-lvl="mittel" data-notes="Das ist die Kernidee von OpenSpec. specs/ beschreibt, wie das System heute funktioniert, geordnet nach Themen. changes/ enthält Vorschläge, ein Ordner pro Änderung, mit allem, was dazugehört. Ist die Änderung fertig, wird sie archiviert und ihr Inhalt in specs/ übernommen. Vorteil für bestehende Systeme: Wir müssen nicht erst alles beschreiben. Die Specs wachsen mit jeder Änderung.">
+<div class="in">
+<h2>OpenSpec trennt Ist und Soll</h2>
+<div class="split" style="align-items:stretch">
+<div class="card"><h3>specs/ zeigt, was heute gilt</h3><div class="fig" data-mann='{}'></div>
+<pre>openspec/<b>specs/</b>
+└── schneemann/
+    └── spec.md</pre></div>
+<div class="card"><h3>changes/ zeigt, was sich ändern soll</h3><div class="fig" data-mann='{"schal":"#d7263d","neu":1}'></div>
+<pre>openspec/<b>changes/</b>schal-bei-frost/
+├── proposal.md   <i>warum und was</i>
+├── specs/        <i>neue Anforderungen</i>
+├── design.md     <i>wie</i>
+└── tasks.md      <i>Schritte zum Abhaken</i></pre></div>
+</div></div>
+</section>
+
+<section class="slide" id="os" data-lvl="mittel" data-notes="Mit → durch die vier Schritte. explore ist optional: gemeinsam nachdenken, ohne dass etwas gebaut wird. propose legt den Änderungsordner mit allen vier Teilen an und hört dann auf. Jetzt lesen wir und bessern nach. apply arbeitet tasks.md ab und hakt ab. archive übernimmt die neuen Anforderungen in specs/ und verschiebt den Ordner ins Archiv. Die Schreibweise mit /openspec- gilt seit Version 2, in älteren Anleitungen steht noch /opsx:. Die Dialoge sind verkürzt, das Beispiel ist mit OpenSpec 2.4.2 geprüft und archiviert.">
+<div class="in">
+<h2>Ein Feature in vier Befehlen</h2>
+<div class="row" id="osB"></div>
+<div class="split" style="align-items:stretch">
+<pre id="osC" style="min-height:300px;white-space:pre-wrap" aria-live="polite"></pre>
+<pre id="osT" style="min-height:300px"></pre>
+</div>
+<p class="lead" id="osS"></p>
+</div>
+</section>
+
+<section class="slide" data-lvl="mittel" data-notes="Im Änderungsordner steht nur der Unterschied, nicht die ganze Spec. Es gibt drei Abschnitte: ADDED für Neues, MODIFIED ersetzt eine bestehende Anforderung, REMOVED löscht sie. Beim Archivieren führt OpenSpec das zusammen. Für das Review heißt das: Man sieht sofort, welches Verhalten sich ändert. openspec validate prüft vorher, ob das Format stimmt.">
+<div class="in">
+<h2>Aus der Änderung wird Bestand</h2>
+<div class="split" style="align-items:stretch">
+<div class="card"><h3>Vorher: nur der Unterschied</h3><pre><i>changes/schal-bei-frost/specs/…</i>
+
+<b>## ADDED Requirements</b>
+
+<u>### Requirement: Schal bei Frost
+Der Schneemann MUST unter −10 °C
+einen Schal tragen.</u></pre>
+<p><code>ADDED</code>, <code>MODIFIED</code> oder <code>REMOVED</code></p></div>
+<div class="card"><h3>Nach dem Archivieren: ein Gesamtbild</h3><pre><i>specs/schneemann/spec.md</i>
+
+<b>### Requirement: Aufbau</b>
+Der Schneemann MUST aus genau
+drei Kugeln bestehen.
+
+<u>### Requirement: Schal bei Frost
+Der Schneemann MUST unter −10 °C
+einen Schal tragen.</u></pre>
+<p>Die nächste Änderung startet mit diesem Wissen.</p></div>
+</div></div>
+</section>
+
+<section class="slide" data-lvl="mittel" data-notes="Zum Ausprobieren reichen drei Befehle. Voraussetzung für die Installation über npm ist Node.js ab 22.20. openspec init fragt, welche KI-Werkzeuge man benutzt, und richtet die passenden Skills ein. Mit --language lässt sich die Sprache der Dokumente festlegen, die Schlüsselwörter wie MUST und WHEN bleiben englisch. Hinweis für die Firma: OpenSpec sendet anonyme Nutzungsdaten (Befehlsname und Version), abschaltbar mit OPENSPEC_TELEMETRY=0. Empfehlung: Mit einer kleinen echten Änderung anfangen, nicht das ganze System vorab beschreiben.">
+<div class="in">
+<h2>OpenSpec ausprobieren</h2>
+<div class="split">
+<div style="display:grid;gap:16px">
+<pre><i># einmal installieren (Node.js ab 22.20)</i>
+npm install -g @fission-ai/openspec@latest
+
+<i># im Projekt einrichten</i>
+cd mein-projekt
+openspec init
+
+<i># Format prüfen, Überblick anzeigen</i>
+openspec validate schal-bei-frost
+openspec view</pre>
+<pre><i># danach im Chat mit dem Agenten</i>
+/openspec-propose <b>deine Idee</b></pre>
+</div>
+<div style="display:grid;gap:14px"><div class="fig" style="height:min(38vh,320px)" data-mann='{"plan":1,"schal":"#d7263d"}'></div>
+<p class="lead">Fang mit einer kleinen, echten Änderung an. Die Specs wachsen mit.</p></div>
+</div></div>
+</section>
+
+<section class="slide" data-lvl="profi" data-notes="Jetzt die Technik für Fortgeschrittene. Die Spezifikation ist der schwierige Teil: Zusammenhänge verstehen, Lücken finden, Entscheidungen treffen. Dafür das stärkste Modell nehmen, denn ein Fehler hier landet in jeder Aufgabe. Die einzelnen Aufgaben sind danach klar beschrieben und klein, das schaffen oft auch günstigere Modelle. Genau hinschauen beim Wort ‚sparen‘: Jeder Agent hat seinen eigenen Kontext und muss sich einlesen, die Summe der Tokens kann sogar steigen. Gespart wird, weil teure Tokens durch günstige ersetzt werden und das Hauptgespräch klein bleibt.">
+<div class="in">
+<h2>Das starke Modell plant, kleinere bauen</h2>
+<div class="split s23">
+<div class="card"><div class="fig" style="height:300px" data-mann='{"plan":1}'></div><h3>Starkes Modell</h3><p>Schreibt Spec, Plan und Aufgaben. Prüft am Ende das Ergebnis.</p></div>
+<div class="g3" style="align-items:end">
+<div class="card"><div class="fig" style="height:150px" data-mann='{"hut":"eimer"}'></div><h3>Mittel</h3><p>Aufgaben mit Logik</p></div>
+<div class="card"><div class="fig" style="height:120px" data-mann='{"hut":"muetze"}'></div><h3>Klein</h3><p>Klare Routine</p></div>
+<div class="card"><div class="fig" style="height:120px" data-mann='{"hut":"muetze"}'></div><h3>Klein</h3><p>Klare Routine</p></div>
+</div></div>
+<p class="lead">Gespart wird am <strong>Preis pro Token</strong>. Die Zahl der Tokens kann sogar steigen, weil sich jeder Agent neu einliest.</p>
+</div>
+</section>
+
+<section class="slide" data-lvl="profi" data-notes="Interaktiv: Modell pro Aufgabe anklicken, die Rechnung ändert sich sofort. Die Vorschläge oben zeigen die Extreme. Die Wellen kommen aus den Abhängigkeiten: Was in derselben Welle steht, kann gleichzeitig laufen. Annahmen der Rechnung: jede Aufgabe und die Spec jeweils 500.000 Input- und 50.000 Output-Tokens, Listenpreise der Claude API vom Dezember 2026 pro Million Tokens: Opus 5.6 4 und 20 Dollar, Sonnet 5.6 2 und 10 Dollar, Haiku 5.5 0,10 und 0,50 Dollar (bei Anfragen bis 100.000 Tokens). Ohne Cache-Rabatt und ohne Nacharbeit. Die Tokenmengen sind erfunden, es geht um das Verhältnis. Scheitert das kleine Modell an einer schwierigen Aufgabe, ist der Vorteil schnell weg, deshalb der Hinweis.">
+<div class="in">
+<h2>Wer wirft welchen Schneeball?</h2>
+<div class="row" id="agP"></div>
+<div class="split s53">
+<div class="card" id="agL" style="gap:6px"></div>
+<div class="card" style="justify-content:center"><h3>Kosten dieser Änderung</h3><div id="agS" style="font:800 56px/1 'Baloo 2',sans-serif"></div><p id="agV"></p>
+<div style="background:var(--ice);border-radius:8px;height:22px;overflow:hidden"><div id="agBar" style="height:100%;background:var(--carrot);transition:width .3s"></div></div><p id="agW" role="status" style="min-height:4.5em"></p></div>
+</div>
+<p class="src">Beispielrechnung mit angenommenen 500.000 Input- und 50.000 Output-Tokens je Schritt. Listenpreise der Claude API, Dezember 2026, ohne Cache.</p>
+</div>
+</section>
+
+<section class="slide" data-lvl="profi" data-notes="Drei Wege, vom einfachsten zum flexibelsten. opusplan ist eine Einstellung in Claude Code: Im Planungsmodus arbeitet Opus, bei der Umsetzung Sonnet. Mehr Kontrolle geben eigene Subagenten: eine Markdown-Datei unter .claude/agents/ mit festem Modell. Ohne das Feld model läuft ein Subagent normalerweise mit dem Modell der Hauptsitzung, dann spart man nichts. Rechts der Auftrag dazu. Regeln: Gleichzeitig nur Aufgaben, die nicht dieselben Dateien ändern. Nur der Hauptagent hakt in tasks.md ab. Am Ende prüft das starke Modell gegen die Szenarien. Wer die Agenten ganz trennen will, setzt isolation: worktree. Achtung: Die Kopie geht standardmäßig vom Standard-Branch aus, nicht vom aktuellen Stand. Der Auftrag rechts ist ein Vorschlag, kein fester OpenSpec-Befehl.">
+<div class="in">
+<h2>So richtest du es ein</h2>
+<div class="split" style="align-items:stretch">
+<div class="card"><h3>Schnell: eine Einstellung</h3>
+<pre>claude --model <b>opusplan</b></pre><p>Opus plant, Sonnet setzt um.</p>
+<h3>Genauer: ein eigener Agent</h3>
+<pre><i>.claude/agents/schneeballwerfer.md</i>
+---
+name: schneeballwerfer
+description: Setzt eine klar beschriebene
+  Aufgabe aus tasks.md um
+model: <b>haiku</b>
+---
+Setze genau eine Aufgabe um, führe ihre
+Prüfung aus und melde das Ergebnis.</pre></div>
+<div class="card"><h3>Der Auftrag dazu</h3>
+<pre style="white-space:pre-wrap">/openspec-apply-change schal-bei-frost
+
+Verteile die Aufgaben an Subagenten.
+Routine geht an <b>schneeballwerfer</b>,
+Aufgaben mit Logik an Sonnet.
+Gleichzeitig nur, was <b>verschiedene
+Dateien</b> betrifft.
+<b>Nur du</b> hakst in tasks.md ab.
+Prüfe am Ende alle Szenarien selbst.</pre>
+<ul style="padding-left:20px;color:var(--soft)"><li>Jede Aufgabe braucht eine eigene Prüfung.</li><li>Scheitert ein kleines Modell zweimal, nimm ein größeres.</li></ul></div>
+</div></div>
+</section>
+
+<section class="slide" id="ende" data-notes="Fragen und Diskussion. Zum Auflockern: Auf das Bild klicken wirft Schneebälle, nach drei Treffern fliegt der Hut. Mögliche Einstiegsfrage: Bei welcher Änderung der letzten Wochen hätte uns eine Spec Arbeit gespart?&#10;&#10;Quellen: martinfowler.com/articles/exploring-gen-ai/sdd-3-tools.html, code.claude.com/docs (permission-modes, sub-agents, model-config, costs), github.com/Fission-AI/OpenSpec, github.com/github/spec-kit, kiro.dev/docs/specs, github.com/bmad-code-org/BMAD-METHOD, platform.claude.com/docs (pricing), thoughtworks.com/radar.">
+<div class="in" style="align-items:center;text-align:center;position:relative">
+<h2>Fragen? Feuer frei!</h2>
+<button id="ziel" aria-label="Schneeball auf den Schneemann werfen" style="background:none;padding:0;height:min(58vh,520px);width:min(100%,460px);display:block;position:relative;overflow:visible"><div class="fig" id="zielF" style="height:100%"></div></button>
+<p class="lead" id="zielT" role="status">Klick auf den Schneemann, um einen Schneeball zu werfen.</p>
+</div>
+</section>
+</main>
+
+<nav class="bar" aria-label="Folien">
+<a class="btn" id="home" href="../index.html" aria-label="Alle Talks" title="Alle Talks (S)">⌂ <span class="lbl">Alle Talks</span></a>
+<button id="prev" aria-label="Vorherige Folie">←</button>
+<div class="dots" id="dots"></div>
+<button id="anim" aria-pressed="false" title="Animationen pausieren (P)" aria-label="Animationen pausieren">❚❚</button>
+<button id="fs" aria-pressed="false" title="Vollbild (F)">⛶ <span class="lbl">Vollbild</span></button>
+<button id="note" aria-pressed="false" aria-label="Notizen" title="Notizen (N)">✎ <span class="lbl">Notizen</span></button>
+<button id="next" aria-label="Weiter">→</button>
+</nav>
+<aside class="notes" id="notes"><b>Sprechernotizen</b><span id="ntext" style="white-space:pre-line"></span></aside>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ---------- Figuren ---------- */
+const kugel=(x,y,r)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#bcdcf2"/><ellipse cx="${x-r*.1}" cy="${y-r*.1}" rx="${r*.89}" ry="${r*.88}" fill="#fff"/>`;
+const svg=(b,i)=>`<svg viewBox="${b}" aria-hidden="true">${i}</svg>`;
+const schatten=(x,y,rx)=>`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${rx*.11}" fill="#10243e" opacity=".16"/>`;
+const HUT={
+ zylinder:'<path d="M-32 0 L-28 -58 H28 L32 0Z" fill="#22334d"/><path d="M10 -58 H28 L32 0 H14Z" fill="#15233a"/><path d="M-31 -14 H31 L32 0 H-32Z" fill="#d7263d"/><rect x="-52" y="-4" width="104" height="11" rx="5.5" fill="#22334d"/>',
+ eimer:'<path d="M-24 -52 H24 L36 4 H-36Z" fill="#8a9bb0"/><path d="M8 -52 H24 L36 4 H16Z" fill="#6d7f95"/><rect x="-39" y="-2" width="78" height="9" rx="4.5" fill="#5b6c82"/><path d="M-34 0 Q0 34 34 0" fill="none" stroke="#5b6c82" stroke-width="3" opacity=".7"/>',
+ muetze:'<path d="M-38 2 Q-36 -52 0 -54 Q36 -52 38 2Z" fill="#2f8f6b"/><path d="M12 -52 Q36 -44 38 2 H20Z" fill="#23735580"/><rect x="-42" y="-8" width="84" height="17" rx="8.5" fill="#fff"/><circle cy="-58" r="12" fill="#fff"/>',
+ ohne:''};
+/* Schneemann: kugeln 2–4, hut, nase, schal (Farbe), knoepfe, plan (hält Bauplan), neu (Schal hervorheben) */
+const mann=o=>{o={kugeln:3,hut:'zylinder',nase:'karotte',schal:'',knoepfe:3,...o};
+ const R={2:[84,52],3:[80,58,42],4:[70,54,42,33]}[o.kugeln],x=160,b=390;let y=b,s=schatten(x,b,104),m=[];
+ for(const r of R){y-=r;m.push([y,r]);y-=r*.66}
+ const [ky,kr]=m[m.length-1],[my,mr]=m[m.length-2];
+ const arm=o.plan?`<path d="M${x+mr*.8} ${my-8} L${x+mr+38} ${my-26}"/>`:`<path d="M${x+mr*.8} ${my-10} L${x+mr+50} ${my-52} M${x+mr+32} ${my-37} l20 2"/>`;
+ s+=`<g fill="none" stroke="#6b4526" stroke-width="7" stroke-linecap="round"><path d="M${x-mr*.8} ${my-6} L${x-mr-48} ${my-40} M${x-mr-30} ${my-27} l-20 6"/>${o.plan?'':arm}</g>`;
+ for(const [cy,r] of m)s+=kugel(x,cy,r);
+ for(let i=0;i<o.knoepfe;i++)s+=`<circle cx="${x-4}" cy="${my-mr*.32+i*mr*.42}" r="5.5" fill="#22334d"/>`;
+ if(o.schal){const sy=ky+kr*.82,w=kr*.86;s+=`<g fill="${esc(o.schal)}"><path d="M${x-w} ${sy-9} Q${x} ${sy+15} ${x+w} ${sy-9} L${x+w} ${sy+8} Q${x} ${sy+33} ${x-w} ${sy+8}Z"/><path d="M${x+12} ${sy+10} l26 -4 l8 58 l-28 4Z"/></g><path d="M${x+17} ${sy+48} l27 -4" stroke="#fff" stroke-width="5" opacity=".75"/>`;
+  if(o.neu)s+=`<g stroke="#ff7f24" stroke-width="6" stroke-linecap="round"><path d="M${x+76} ${sy-14} l20 -12 M${x+82} ${sy+10} h24 M${x+76} ${sy+34} l20 12"/></g>`}
+ const e=kr*.34;s+=`<g fill="#22334d"><circle cx="${x-e-3}" cy="${ky-kr*.22}" r="5.5"/><circle cx="${x+e-3}" cy="${ky-kr*.22}" r="5.5"/></g><path d="M${x-e-4} ${ky+kr*.38} Q${x-3} ${ky+kr*.72} ${x+e-2} ${ky+kr*.38}" fill="none" stroke="#22334d" stroke-width="4" stroke-linecap="round"/>`;
+ if(o.nase==='karotte')s+=`<path d="M${x-4} ${ky-7} L${x-52} ${ky+9} L${x-2} ${ky+11}Z" fill="#ff7f24"/><path d="M${x-52} ${ky+9} L${x-2} ${ky+11} L${x-3} ${ky+4}Z" fill="#d9600c"/>`;
+ else if(o.nase==='kohle')s+=`<circle cx="${x-3}" cy="${ky+3}" r="7" fill="#22334d"/>`;
+ s+=`<g class="hut" transform="translate(${x} ${ky-kr*.72}) rotate(4) scale(${kr/42})">${HUT[o.hut]}</g>`;
+ if(o.plan){const px=x+mr+34,py=my-74;s+=`<g transform="translate(${px} ${py}) rotate(6)"><rect width="92" height="116" rx="5" fill="#1d5fa8"/><rect x="6" y="6" width="80" height="104" fill="none" stroke="#9fd0ff" stroke-width="1.5"/><g fill="none" stroke="#fff" stroke-width="2.5"><circle cx="46" cy="84" r="17"/><circle cx="46" cy="57" r="12"/><circle cx="46" cy="37" r="8.5"/><path d="M36 28 h20 M40 28 v-11 h12 v11 M66 22 h12 M70 57 h10 M70 84 h10"/></g></g><g fill="none" stroke="#6b4526" stroke-width="7" stroke-linecap="round">${arm}</g>`}
+ return svg(o.plan?'10 5 340 405':'0 -8 320 418',s)};
+const planSvg=k=>svg('0 0 240 220',`<g transform="translate(30 10) rotate(-3 90 100)"><rect x="6" y="8" width="180" height="194" rx="8" fill="#10243e" opacity=".15"/><rect width="180" height="194" rx="8" fill="${k?'#fff':'#1d5fa8'}" stroke="#1d5fa8" stroke-width="3"/>${k?
+ '<g fill="none" stroke="#1d5fa8" stroke-width="4" stroke-linecap="round"><circle cx="66" cy="140" r="34"/><circle cx="66" cy="86" r="25"/><circle cx="66" cy="46" r="17"/><path d="M112 140 h46 M103 86 h55 M96 46 h62" stroke-dasharray="2 9"/><path d="M150 130 v20 M150 76 v20 M150 36 v20"/></g>':
+ '<g stroke="#fff" stroke-width="6" stroke-linecap="round"><path d="M50 40 h100 M50 74 h84 M50 108 h100 M50 142 h70"/></g><g fill="none" stroke="#ffb070" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><path d="M22 40 l6 7 l10 -13 M22 74 l6 7 l10 -13 M22 108 l6 7 l10 -13 M22 142 l6 7 l10 -13"/></g>'}</g>`);
+const BILD={
+ plan:()=>planSvg(0),skizze:()=>planSvg(1),
+ kugeln:()=>svg('0 0 260 220',schatten(130,204,112)+kugel(66,150,52)+kugel(160,164,38)+kugel(224,176,26)+'<path d="M196 60 L176 124" stroke="#6b4526" stroke-width="7" stroke-linecap="round"/><path d="M36 82 L84 66 L38 62Z" fill="#ff7f24"/><g fill="#22334d"><circle cx="118" cy="98" r="7"/><circle cx="138" cy="88" r="7"/></g>'),
+ ball:()=>svg('0 0 240 220',schatten(120,196,60)+kugel(120,144,50)),
+ burg:()=>svg('0 0 300 220',schatten(150,204,140)+'<path d="M20 204 V104 H40 V88 H60 V104 H80 V88 H100 V204Z M200 204 V104 H220 V88 H240 V104 H260 V88 H280 V204Z" fill="#dcefff"/><path d="M78 88 H100 V204 H78Z M258 88 H280 V204 H258Z" fill="#b2d6ef"/><path d="M96 204 V126 H116 V110 H138 V126 H162 V110 H184 V126 H204 V204Z" fill="#eef8ff"/><path d="M128 204 V172 Q150 142 172 172 V204Z" fill="#2c4766"/><g stroke="#b2d6ef" stroke-width="3"><path d="M30 134 h40 M44 160 h34 M210 134 h40 M222 160 h34 M106 146 h26 M168 146 h28"/></g><path d="M50 88 V34" stroke="#6b4526" stroke-width="5"/><path d="M52 34 L92 46 L52 60Z" fill="#d7263d"/>'),
+ pfuetze:()=>svg('0 0 260 220','<path d="M20 178 Q30 146 90 150 Q140 130 190 150 Q250 156 240 184 Q220 208 130 206 Q30 206 20 178Z" fill="#8fcbf0"/><path d="M56 172 Q90 158 130 164" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M96 166 Q100 128 136 128 Q170 130 174 168 Q134 182 96 166Z" fill="#fff"/><path d="M146 130 Q170 134 174 168 Q162 173 150 174 Q158 150 146 130Z" fill="#bcdcf2"/><path d="M64 186 L112 178 L112 190Z" fill="#ff7f24"/><g transform="translate(142 134) rotate(14)">'+HUT.zylinder+'</g><g fill="#22334d"><circle cx="196" cy="178" r="6"/><circle cx="212" cy="188" r="6"/></g>')};
+document.querySelectorAll('[data-mann]').forEach(e=>e.innerHTML=mann(JSON.parse(e.dataset.mann)));
+document.querySelectorAll('[data-bild]').forEach(e=>e.innerHTML=BILD[e.dataset.bild]());
+
+/* ---------- Navigation ---------- */
+const deck=$('deck'),slides=[...deck.querySelectorAll('.slide')],dots=$('dots'),notes=$('notes');
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const LV={alle:'Für alle',mittel:'Mit Vorwissen',profi:'Advanced'};
+slides.forEach(s=>{if(!s.dataset.lvl)return;const b=document.createElement('span');b.className='lvb '+s.dataset.lvl;b.textContent=LV[s.dataset.lvl];s.querySelector('.in').prepend(b)});
+/* nextHooks: fn gibt true zurück, solange sie → selbst verbraucht. enterHooks: fn(von, nach) beim Betreten. */
+let cur=0;const nextHooks=new Map(),enterHooks=new Map();
+dots.innerHTML=slides.map((_,i)=>`<button aria-label="Folie ${i+1}"></button>`).join('');
+const go=i=>slides[Math.max(0,Math.min(slides.length-1,i))].scrollIntoView({behavior:still?'auto':'smooth',inline:'start',block:'nearest'});
+const step=()=>{const h=nextHooks.get(slides[cur]);if(!(h&&h()))go(cur+1)};
+const mark=i=>{const von=cur;cur=i;if(von!==i&&enterHooks.has(slides[i]))enterHooks.get(slides[i])(von,i);[...dots.children].forEach((b,j)=>b.setAttribute('aria-current',j===i));$('ntext').textContent=slides[i].dataset.notes};
+[...dots.children].forEach((b,i)=>b.onclick=()=>go(i));
+$('prev').onclick=()=>go(cur-1);$('next').onclick=step;$('los').onclick=step;
+const toggleNotes=()=>$('note').setAttribute('aria-pressed',notes.classList.toggle('on'));
+$('note').onclick=toggleNotes;
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)mark(slides.indexOf(e.target))}),{root:deck,threshold:.6});
+slides.forEach(s=>io.observe(s));mark(0);
+const toggleFs=()=>{const r=document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();r.catch(()=>{})};
+$('fs').hidden=!document.fullscreenEnabled;$('fs').onclick=toggleFs;
+addEventListener('fullscreenchange',()=>{$('fs').setAttribute('aria-pressed',!!document.fullscreenElement);setTimeout(()=>slides[cur].scrollIntoView({inline:'start',block:'nearest'}),120)});
+
+/* ---------- Schnee ---------- */
+const cv=$('snow'),cx=cv.getContext('2d');let flocken=[],raf=0,pause=false;
+const groesse=()=>{const d=devicePixelRatio;cv.width=innerWidth*d;cv.height=innerHeight*d;flocken=Array.from({length:Math.min(110,innerWidth/11|0)},()=>({x:Math.random()*cv.width,y:Math.random()*cv.height,r:(Math.random()*2.4+1)*d,v:(Math.random()*.6+.3)*d,w:Math.random()*6.28}))};
+const schnee=()=>{const mv=!still&&!pause;cx.clearRect(0,0,cv.width,cv.height);cx.fillStyle='rgba(255,255,255,.85)';
+ for(const f of flocken){if(mv){f.y+=f.v;f.w+=.01;f.x+=Math.sin(f.w)*.4;if(f.y>cv.height){f.y=-5;f.x=Math.random()*cv.width}}cx.beginPath();cx.arc(f.x,f.y,f.r,0,6.28);cx.fill()}
+ raf=mv?requestAnimationFrame(schnee):0};
+groesse();schnee();addEventListener('resize',()=>{groesse();if(!raf)schnee()});
+const setPause=on=>{pause=on;document.documentElement.classList.toggle('still',on);const t=on?'Animationen fortsetzen':'Animationen pausieren';$('anim').textContent=on?'▶':'❚❚';$('anim').title=t+' (P)';$('anim').setAttribute('aria-label',t);$('anim').setAttribute('aria-pressed',on);try{localStorage.setItem('sdd-anim-paused',on?'1':'0')}catch(e){}if(!on&&!raf)schnee()};
+if(still)$('anim').hidden=true;else{$('anim').onclick=()=>setPause(!pause);let g=null;try{g=localStorage.getItem('sdd-anim-paused')}catch(e){}if(g==='1')setPause(true)}
+
+addEventListener('keydown',e=>{
+ if(e.ctrlKey||e.metaKey||e.altKey)return;const k=e.key.toLowerCase();
+ if(k===' '&&e.target.closest('button,a,input')&&!e.target.closest('.bar'))return;
+ if(['arrowright','pagedown',' '].includes(k)){e.preventDefault();step()}
+ else if(['arrowleft','pageup'].includes(k)){e.preventDefault();go(cur-1)}
+ else if(k==='home')go(0);else if(k==='end')go(slides.length-1);
+ else if(k==='n')toggleNotes();else if(k==='s')$('home').click();
+ else if(k==='f'&&!$('fs').hidden)toggleFs();else if(k==='p'&&!still)setPause(!pause)});
+
+/* ---------- Schneemann raten ---------- */
+const WAHL={
+ kugeln:[[3,'Drei Kugeln'],[2,'Zwei Kugeln'],[4,'Vier Kugeln']],
+ hut:[['zylinder','Zylinder als Hut'],['eimer','Eimer als Hut'],['muetze','Pudelmütze'],['ohne','Kein Hut']],
+ nase:[['karotte','Karotte als Nase'],['kohle','Kohle als Nase'],['ohne','Keine Nase']],
+ schal:[['#d7263d','Roter Schal'],['#1d5fa8','Blauer Schal'],['','Kein Schal'],['#2f8f6b','Grüner Schal']],
+ knoepfe:[[3,'Drei Knöpfe'],[0,'Keine Knöpfe'],[2,'Zwei Knöpfe']]};
+const zufall=(fest,alt)=>{let w;do{w={};for(const k in WAHL)w[k]=fest.has(k)?0:Math.random()*WAHL[k].length|0}while(alt&&fest.size<5&&Object.keys(w).every(k=>w[k]===alt[k]));return w};
+const zeige=(el,w)=>{const o={};for(const k in w)o[k]=WAHL[k][w[k]][0];el.innerHTML=mann(o);el.firstChild.classList.add('plopp')};
+let geraten=null,versuche=0;
+$('rateF').innerHTML=BILD.kugeln();
+$('rate').onclick=()=>{geraten=zufall(new Set(),geraten);zeige($('rateF'),geraten);versuche++;$('rateN').textContent=versuche===1?'1 Versuch':versuche+' Versuche, immer derselbe Prompt';$('rate').textContent='Nochmal abschicken';$('rateL').innerHTML=Object.keys(WAHL).map(k=>`<li>${esc(WAHL[k][geraten[k]][1])}</li>`).join('')};
+
+const SPEC={kugeln:'MUST aus genau drei Kugeln bestehen',hut:'MUST einen Zylinder tragen',nase:'MUST eine Karotte als Nase haben',schal:'MUST einen roten Schal tragen',knoepfe:'MUST drei Knöpfe haben'};
+const fest=new Set();let gebaut=null;
+$('specL').innerHTML=Object.keys(SPEC).map(k=>`<label class="card" style="flex-direction:row;align-items:center;padding:11px 16px;cursor:pointer"><input type="checkbox" id="sp-${k}" style="width:22px;height:22px;flex:none;accent-color:#d9600c"><span>${esc(SPEC[k])}</span></label>`).join('');
+const bauen=()=>{gebaut=zufall(fest,gebaut);zeige($('specF'),gebaut);const o=5-fest.size;$('specT').innerHTML=o?`<strong>${o} von 5</strong> Eigenschaften rät der Agent noch.`:'<strong>Alles festgelegt.</strong> Jetzt kommt jedes Mal derselbe Schneemann heraus.'};
+for(const k in SPEC)$('sp-'+k).onchange=e=>{e.target.checked?fest.add(k):fest.delete(k);bauen()};
+$('specB').onclick=bauen;
+$('specA').onclick=()=>{for(const k in SPEC){fest.add(k);$('sp-'+k).checked=true}bauen()};
+bauen();
+
+/* ---------- Schrittfolgen: → schaltet weiter, beim Zurückblättern ist alles sichtbar ---------- */
+const folge=(folie,anzahl,zeichnen)=>{let n=0;const setze=i=>{n=i;zeichnen(n)};
+ nextHooks.set(folie,()=>{if(n>=anzahl-1)return false;setze(n+1);return true});
+ enterHooks.set(folie,(von,nach)=>setze(von<nach?0:anzahl-1));setze(0);
+ return {setze,weiter:()=>setze((n+1)%anzahl)}};
+
+const PM=[
+ ['Umschalten','Shift+Tab oder /plan',`<b>/plan</b> Der Schneemann soll bei Frost
+einen Schal tragen.
+
+<i>Planungsmodus ist an.</i>`],
+ ['Erkunden','Der Agent liest, ändert aber noch nichts',`<i>Liest</i> schneemann.js
+<i>Liest</i> thermometer.js
+<i>Sucht</i> „Schal“ im Projekt
+
+Rückfrage: Ab welcher Temperatur
+gilt „Frost“?
+
+<b>Du:</b> Unter −10 °C.`],
+ ['Plan lesen','Was, wo, in welcher Reihenfolge',`<b>Plan</b>
+1. thermometer.js: Temperatur melden
+2. schneemann.js: Schal zeichnen
+3. Test bei −11 °C und −9 °C
+
+<i>Yes, and use auto mode
+Yes, manually approve edits
+No, keep planning</i>`],
+ ['Nachbessern','Mit Ctrl+G ändern oder weiter planen lassen',`<b>Du:</b> Es fehlt: Der Schal soll rot sein.
+Und bei Tauwetter wieder weg.
+
+<b>Plan, zweite Fassung</b>
+1. thermometer.js: Temperatur melden
+<u>2. schneemann.js: roten Schal zeichnen
+3. Schal ab −10 °C wieder ausziehen</u>
+4. Test bei −11 °C und −9 °C`],
+ ['Freigeben','Erst jetzt entsteht Code',`<b>Du:</b> Yes, manually approve edits
+
+<i>Ändert</i> thermometer.js
+<i>Ändert</i> schneemann.js
+<i>Startet</i> Tests
+
+<u>✓ −11 °C: Schal ist da
+✓ −9 °C: kein Schal</u>`]];
+const pm=folge($('pm'),PM.length,n=>{$('pmL').innerHTML=PM.map((p,i)=>`<li class="card" style="padding:12px 18px;gap:0;${i===n?'background:var(--carrot)':i>n?'opacity:.6':''}"><h3>${p[0]}</h3><span>${p[1]}</span></li>`).join('');$('pmT').innerHTML=PM[n][2];$('pmB').textContent=n===PM.length-1?'Von vorn':'Nächster Schritt'});
+$('pmB').onclick=pm.weiter;
+
+const OS=[
+ ['explore','Gemeinsam nachdenken. Optional, es wird nichts gebaut.',`<i>Du:</i> <b>/openspec-explore</b>
+Dem Schneemann ist kalt. Was tun?
+
+<i>Agent:</i> Ich sehe ein Thermometer am
+Zaun. Einfachster Weg: Schal, sobald
+es unter eine Grenze fällt. Welche?
+
+<i>Du:</i> Unter −10 °C.`,`openspec/
+├── specs/
+│   └── schneemann/
+│       └── spec.md
+└── changes/
+    └── archive/`],
+ ['propose','Der Vorschlag entsteht. Jetzt lesen und nachbessern.',`<i>Du:</i> <b>/openspec-propose</b> schal-bei-frost
+
+<i>Agent:</i> Angelegt:
+<u>✓ proposal.md
+✓ specs/
+✓ design.md
+✓ tasks.md</u>
+Ich warte auf deine Freigabe.`,`openspec/
+├── specs/
+│   └── schneemann/
+│       └── spec.md
+└── changes/
+    ├── <u>schal-bei-frost/
+    │   ├── proposal.md
+    │   ├── specs/schneemann/spec.md
+    │   ├── design.md
+    │   └── tasks.md</u>
+    └── archive/`],
+ ['apply-change','Der Agent arbeitet die Aufgaben ab und hakt sie ab.',`<i>Du:</i> <b>/openspec-apply-change</b>
+
+<i>Agent:</i> Aufgaben aus tasks.md:
+<u>✓ 1.1 Temperatur vom Thermometer lesen
+✓ 1.2 Schal zeichnen
+✓ 1.3 Test: Schal bei −11 °C,
+      nicht bei −9 °C</u>`,`openspec/
+├── specs/
+│   └── schneemann/
+│       └── spec.md
+└── changes/
+    ├── schal-bei-frost/
+    │   ├── proposal.md
+    │   ├── specs/schneemann/spec.md
+    │   ├── design.md
+    │   └── <u>tasks.md   ✓ 3 von 3</u>
+    └── archive/`],
+ ['archive-change','Die Spec ist auf dem neuen Stand, die Änderung bleibt nachlesbar.',`<i>Du:</i> <b>/openspec-archive-change</b>
+
+<i>Agent:</i> 1 Anforderung in
+specs/schneemann/spec.md übernommen.
+Änderung archiviert.`,`openspec/
+├── specs/
+│   └── schneemann/
+│       └── <u>spec.md   + Schal bei Frost</u>
+└── changes/
+    └── archive/
+        └── <u>2026-12-28-schal-bei-frost/</u>`]];
+$('osB').innerHTML=OS.map(o=>`<button>${o[0]}</button>`).join('');
+const os=folge($('os'),OS.length,n=>{[...$('osB').children].forEach((b,i)=>{b.classList.toggle('pri',i===n);b.setAttribute('aria-pressed',i===n)});$('osS').textContent=OS[n][1];$('osC').innerHTML=OS[n][2];$('osT').innerHTML=OS[n][3]});
+[...$('osB').children].forEach((b,i)=>b.onclick=()=>os.setze(i));
+
+/* ---------- Aufgaben verteilen ---------- */
+const IN=.5,OUT=.05;/* angenommene Mio. Tokens je Schritt */
+const MOD=[['Opus',4,20],['Sonnet',2,10],['Haiku',.1,.5]].map(m=>({n:m[0],k:m[1]*IN+m[2]*OUT}));
+const TASKS=[['Texte für den Schal ergänzen',1,0],['Farben als Konstanten anlegen',1,0],['Temperatur vom Thermometer lesen',1,1],['Schal zeichnen',2,0],['Regel: wann an, wann aus',2,1],['Tests für alle Szenarien',3,0]];
+let wer=TASKS.map(()=>0);
+const euro=x=>x.toLocaleString('de-DE',{minimumFractionDigits:2,maximumFractionDigits:2})+' $';
+const VOR=[['Alles Opus',()=>0],['Gemischt',t=>t[2]?1:2],['Alles Haiku',()=>2]];
+$('agP').innerHTML=VOR.map(v=>`<button>${v[0]}</button>`).join('');
+$('agL').innerHTML=`<div class="row" style="justify-content:space-between;background:var(--ice);border-radius:10px;padding:8px 14px"><strong>Spec, Plan und Aufgaben schreiben</strong><strong>Opus</strong></div>`+TASKS.map((t,i)=>`${i===0||TASKS[i-1][1]!==t[1]?`<strong style="margin-top:4px">Welle ${t[1]}${TASKS.filter(u=>u[1]===t[1]).length>1?', läuft gleichzeitig':''}</strong>`:''}<div class="row" style="justify-content:space-between;gap:4px 12px"><span>${esc(t[0])}${t[2]?' <strong>(knifflig)</strong>':''}</span><span class="row" style="gap:6px">${MOD.map((m,j)=>`<button data-t="${i}" data-m="${j}" style="padding:0 12px;font-size:15px" aria-label="${esc(t[0])}: ${m.n}">${m.n}</button>`).join('')}</span></div>`).join('');
+const rechne=()=>{const spec=MOD[0].k,sum=spec+wer.reduce((s,m)=>s+MOD[m].k,0),max=spec+TASKS.length*spec;
+ $('agL').querySelectorAll('button').forEach(b=>{const on=wer[b.dataset.t]===+b.dataset.m;b.style.background=on?'var(--carrot)':'var(--ice)';b.setAttribute('aria-pressed',on)});
+ [...$('agP').children].forEach((b,i)=>b.classList.toggle('pri',TASKS.every((t,j)=>wer[j]===VOR[i][1](t))));
+ $('agS').textContent=euro(sum);$('agBar').style.width=sum/max*100+'%';
+ $('agV').textContent=sum<max?`statt ${euro(max)} nur mit Opus`:'Alle Schritte laufen auf Opus.';
+ const r=TASKS.filter((t,i)=>t[2]&&wer[i]===2).length;
+ $('agW').innerHTML=r?`<strong>Vorsicht:</strong> ${r===1?'Eine knifflige Aufgabe liegt':r+' knifflige Aufgaben liegen'} beim kleinen Modell. Nacharbeit kann die Ersparnis auffressen.`:sum<max?'Knifflige Aufgaben bleiben bei einem stärkeren Modell.':'Verteil die Aufgaben und schau, was passiert.'};
+$('agL').onclick=e=>{const b=e.target.closest('button');if(b){wer[b.dataset.t]=+b.dataset.m;rechne()}};
+[...$('agP').children].forEach((b,i)=>b.onclick=()=>{wer=TASKS.map(VOR[i][1]);rechne()});
+rechne();
+
+/* ---------- Schneeballschlacht ---------- */
+let treffer=0;const ziel=$('ziel');
+const zielNeu=()=>{treffer=0;$('zielF').innerHTML=mann({schal:'#d7263d'});$('zielT').textContent='Klick auf den Schneemann, um einen Schneeball zu werfen.'};
+enterHooks.set($('ende'),zielNeu);zielNeu();
+ziel.onclick=e=>{const r=ziel.getBoundingClientRect(),x=e.detail?e.clientX-r.left:r.width/2,y=e.detail?e.clientY-r.top:r.height*.4;
+ if(treffer>=3){zielNeu();return}
+ const b=document.createElement('div');b.style.cssText='position:absolute;left:0;top:0;width:44px;height:44px;margin:-22px;border-radius:50%;background:#fff;box-shadow:inset -7px -7px 0 #bcdcf2;pointer-events:none';ziel.append(b);
+ const a=b.animate([{transform:`translate(${r.width/2}px,${r.height+120}px) scale(2.4)`},{transform:`translate(${(x+r.width/2)/2}px,${y-60}px) scale(1.5)`},{transform:`translate(${x}px,${y}px) scale(1)`}],{duration:still?1:420,easing:'ease-out',fill:'forwards'});
+ a.onfinish=()=>{b.animate([{opacity:1},{opacity:0,transform:`translate(${x}px,${y}px) scale(2.6)`}],{duration:still?1:300}).onfinish=()=>b.remove();
+  treffer++;const hut=$('zielF').querySelector('.hut');
+  if(treffer===3){const t=hut.getAttribute('transform');hut.setAttribute('transform','translate(280 372) rotate(24) scale(1)');if(!still)hut.animate([{transform:t.replace(/(-?[\d.]+) (-?[\d.]+)\) rotate\((\S+)\)/,'$1px,$2px) rotate($3deg)')},{transform:'translate(280px,120px) rotate(200deg) scale(1)'},{transform:'translate(280px,372px) rotate(384deg) scale(1)'}],{duration:700});$('zielT').textContent='Hut ab! Noch ein Klick setzt ihn wieder auf.'}
+  else if(treffer<3)$('zielT').textContent=treffer===1?'Treffer! Noch zwei.':'Treffer! Noch einer.'}};
+}
+</script>
+</body>
+</html>

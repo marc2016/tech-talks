@@ -10,6 +10,7 @@ Sammlung interaktiver Tech-Talks (Web-Apps) von Marc Lammers mit gemeinsamem Sta
 | `talks.js` | Liste aller Talks (`TALKS`); einzige Stelle, die für einen neuen Eintrag geändert wird |
 | `pruefen.js` | Prüfung vor der Veröffentlichung: `node pruefen.js` |
 | `commonjs/` | Talk „CommonJS unterm Weihnachtsbaum“, eigene Regeln in `commonjs/CLAUDE.md` |
+| `spec-driven/` | Talk „Erst der Bauplan, dann der Schneemann“ (Spec-Driven Development), eigene Regeln in `spec-driven/CLAUDE.md` |
 | `.github/workflows/pages.yml` | Prüft und veröffentlicht alles bei Push auf `main` auf GitHub Pages |
 
 ## Regeln

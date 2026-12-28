@@ -4,6 +4,7 @@ Interaktive Vorträge als Web-Apps, mit gemeinsamem Startbildschirm.
 
 | Talk | Datum | Ordner |
 |---|---|---|
+| Erst der Bauplan, dann der Schneemann (Spec-Driven Development) | offen | [`spec-driven/`](spec-driven/) |
 | CommonJS unterm Weihnachtsbaum | 11. Dezember 2026 | [`commonjs/`](commonjs/) |
 
 ## Starten
