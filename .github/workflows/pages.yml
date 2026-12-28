@@ -22,25 +22,26 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Talks und JavaScript prüfen
         run: node pruefen.js
 
       - name: Seite zusammenstellen
         run: |
+          talks=(*/index.html)
           mkdir _site
           cp index.html talks.js _site/
-          for seite in */index.html; do
+          for seite in "${talks[@]}"; do
             cp -r "$(dirname "$seite")" _site/
           done
           find _site -name '*.md' -delete
 
-      - uses: actions/configure-pages@v5
+      - uses: actions/configure-pages@v6
 
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: _site
 
       - id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
